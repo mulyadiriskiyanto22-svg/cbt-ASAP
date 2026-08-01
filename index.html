@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT - Computer Based Test</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; user-select:none; -webkit-user-select:none; }
+  body { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); min-height:100vh; color:#333; }
+  .hidden { display:none !important; }
+  
+  /* Watermark anti-screenshot */
+  .watermark {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    pointer-events:none; z-index:9998; opacity:0.08;
+    background-repeat:repeat; font-size:20px; font-weight:bold;
+    transform:rotate(-30deg); color:#000;
+  }
+  
+  /* Overlay saat blur (anti screenshot saat switch app) */
+  .blur-overlay {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.95); z-index:9999;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:24px; text-align:center; padding:20px;
+  }
+  
+  /* Login Page */
+  .login-container {
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:20px;
+  }
+  .login-box {
+    background:#fff; padding:40px; border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3); width:100%; max-width:420px;
+  }
+  .login-box h1 {
+    text-align:center; color:#667eea; margin-bottom:10px; font-size:28px;
+  }
+  .login-box .subtitle { text-align:center; color:#888; margin-bottom:30px; font-size:14px; }
+  .form-group { margin-bottom:20px; }
+  .form-group label { display:block; margin-bottom:8px; font-weight:600; color:#555; font-size:14px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width:100%; padding:12px 15px; border:2px solid #e0e0e0;
+    border-radius:10px; font-size:14px; transition:all 0.3s;
+    background:#fff;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline:none; border-color:#667eea; box-shadow:0 0 0 3px rgba(102,126,234,0.1);
+  }
+  .btn {
+    padding:12px 24px; border:none; border-radius:10px;
+    font-size:14px; font-weight:600; cursor:pointer;
+    transition:all 0.3s; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 20px rgba(102,126,234,0.3); }
+  .btn-success { background:#10b981; color:#fff; }
+  .btn-success:hover { background:#059669; }
+  .btn-danger { background:#ef4444; color:#fff; }
+  .btn-danger:hover { background:#dc2626; }
+  .btn-warning { background:#f59e0b; color:#fff; }
+  .btn-warning:hover { background:#d97706; }
+  .btn-secondary { background:#6b7280; color:#fff; }
+  .btn-secondary:hover { background:#4b5563; }
+  .btn-block { width:100%; justify-content:center; padding:14px; font-size:16px; }
+  .btn-sm { padding:8px 14px; font-size:13px; }
+  
+  /* Dashboard */
+  .dashboard { display:flex; min-height:100vh; }
+  .sidebar {
+    width:260px; background:#1e293b; color:#fff; padding:20px 0;
+    position:fixed; height:100vh; overflow-y:auto;
+  }
+  .sidebar-header { padding:0 20px 20px; border-bottom:1px solid #334155; margin-bottom:20px; }
+  .sidebar-header h2 { color:#fff; font-size:20px; }
+  .sidebar-header p { color:#94a3b8; font-size:12px; margin-top:4px; }
+  .sidebar-menu { list-style:none; }
+  .sidebar-menu li a {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 20px; color:#cbd5e1; text-decoration:none;
+    transition:all 0.2s; cursor:pointer; border-left:3px solid transparent;
+  }
+  .sidebar-menu li a:hover { background:#334155; color:#fff; }
+  .sidebar-menu li a.active { background:#334155; color:#fff; border-left-color:#667eea; }
+  .sidebar-menu li a .icon { font-size:18px; }
+  
+  .main-content { margin-left:260px; flex:1; padding:30px; background:#f1f5f9; min-height:100vh; }
+  .page-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:30px; flex-wrap:wrap; gap:15px;
+  }
+  .page-header h1 { color:#1e293b; font-size:26px; }
+  .page-header .user-info {
+    display:flex; align-items:center; gap:12px;
+    background:#fff; padding:10px 16px; border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  /* Cards */
+  .card {
+    background:#fff; border-radius:15px; padding:25px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05); margin-bottom:20px;
+  }
+  .card-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #e5e7eb;
+  }
+  .card-header h3 { color:#1e293b; font-size:18px; }
+  
+  /* Stats */
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; margin-bottom:30px; }
+  .stat-card {
+    background:#fff; padding:25px; border-radius:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05); display:flex; align-items:center; gap:15px;
+  }
+  .stat-icon {
+    width:60px; height:60px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px; color:#fff;
+  }
+  .stat-icon.blue { background:linear-gradient(135deg,#3b82f6,#1d4ed8); }
+  .stat-icon.green { background:linear-gradient(135deg,#10b981,#059669); }
+  .stat-icon.purple { background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
+  .stat-icon.orange { background:linear-gradient(135deg,#f59e0b,#d97706); }
+  .stat-info h4 { color:#64748b; font-size:13px; font-weight:500; }
+  .stat-info p { color:#1e293b; font-size:28px; font-weight:700; margin-top:4px; }
+  
+  /* Table */
+  .table-wrapper { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { background:#f8fafc; padding:12px; text-align:left; font-weight:600; color:#475569; font-size:13px; border-bottom:2px solid #e2e8f0; }
+  td { padding:12px; border-bottom:1px solid #e2e8f0; font-size:14px; color:#334155; }
+  tr:hover { background:#f8fafc; }
+  .badge { padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; display:inline-block; }
+  .badge-success { background:#d1fae5; color:#065f46; }
+  .badge-warning { background:#fef3c7; color:#92400e; }
+  .badge-danger { background:#fee2e2; color:#991b1b; }
+  .badge-info { background:#dbeafe; color:#1e40af; }
+  
+  /* Modal */
+  .modal-overlay {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.6); z-index:1000;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal {
+    background:#fff; border-radius:15px; padding:30px;
+    width:100%; max-width:700px; max-height:90vh; overflow-y:auto;
+  }
+  .modal-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #e5e7eb;
+  }
+  .modal-header h3 { color:#1e293b; font-size:20px; }
+  .close-btn {
+    background:none; border:none; font-size:24px; cursor:pointer; color:#64748b;
+  }
+  
+  /* Question types */
+  .question-type-selector { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+  .type-option {
+    padding:15px; border:2px solid #e5e7eb; border-radius:10px;
+    text-align:center; cursor:pointer; transition:all 0.2s;
+  }
+  .type-option:hover { border-color:#667eea; }
+  .type-option.active { border-color:#667eea; background:#eef2ff; }
+  .type-option .type-icon { font-size:24px; margin-bottom:5px; }
+  .type-option .type-name { font-weight:600; font-size:13px; color:#1e293b; }
+  
+  .option-row { display:flex; gap:10px; margin-bottom:10px; align-items:center; }
+  .option-row input[type="text"] { flex:1; }
+  .option-row input[type="radio"], .option-row input[type="checkbox"] { width:20px; height:20px; cursor:pointer; }
+  
+  .image-preview {
+    max-width:200px; max-height:150px; margin-top:10px;
+    border-radius:8px; border:2px solid #e5e7eb;
+  }
+  
+  /* Test interface */
+  .test-container {
+    max-width:900px; margin:0 auto; padding:20px;
+  }
+  .test-header {
+    background:#fff; padding:20px; border-radius:15px;
+    margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05); position:sticky; top:10px; z-index:100;
+  }
+  .timer {
+    background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff;
+    padding:10px 20px; border-radius:10px; font-weight:700; font-size:18px;
+  }
+  .question-card {
+    background:#fff; padding:30px; border-radius:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05); margin-bottom:20px;
+  }
+  .question-number {
+    display:inline-block; background:#667eea; color:#fff;
+    padding:5px 12px; border-radius:20px; font-size:13px; font-weight:600; margin-bottom:15px;
+  }
+  .question-text { font-size:16px; line-height:1.6; color:#1e293b; margin-bottom:15px; }
+  .question-image { max-width:100%; border-radius:10px; margin:15px 0; }
+  .answer-option {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 15px; border:2px solid #e5e7eb; border-radius:10px;
+    margin-bottom:10px; cursor:pointer; transition:all 0.2s;
+  }
+  .answer-option:hover { border-color:#667eea; background:#f8fafc; }
+  .answer-option.selected { border-color:#667eea; background:#eef2ff; }
+  .answer-option input { width:20px; height:20px; cursor:pointer; }
+  .answer-option label { flex:1; cursor:pointer; font-size:15px; }
+  .answer-option img { max-width:150px; max-height:100px; border-radius:8px; }
+  
+  .tf-statement {
+    background:#f8fafc; padding:15px; border-radius:10px;
+    margin-bottom:10px; border:2px solid #e5e7eb;
+  }
+  .tf-statement p { margin-bottom:10px; font-size:15px; }
+  .tf-buttons { display:flex; gap:10px; }
+  .tf-btn {
+    flex:1; padding:10px; border:2px solid #e5e7eb; background:#fff;
+    border-radius:8px; cursor:pointer; font-weight:600; transition:all 0.2s;
+  }
+  .tf-btn.true-btn.selected { background:#10b981; color:#fff; border-color:#10b981; }
+  .tf-btn.false-btn.selected { background:#ef4444; color:#fff; border-color:#ef4444; }
+  
+  .nav-buttons { display:flex; justify-content:space-between; gap:10px; margin-top:20px; }
+  .question-nav {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(45px,1fr));
+    gap:8px; margin-top:20px;
+  }
+  .q-nav-btn {
+    padding:10px; border:2px solid #e5e7eb; background:#fff;
+    border-radius:8px; cursor:pointer; font-weight:600; transition:all 0.2s;
+  }
+  .q-nav-btn:hover { border-color:#667eea; }
+  .q-nav-btn.answered { background:#10b981; color:#fff; border-color:#10b981; }
+  .q-nav-btn.current { background:#667eea; color:#fff; border-color:#667eea; }
+  
+  /* Result */
+  .result-card {
+    background:#fff; padding:40px; border-radius:15px;
+    text-align:center; box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  }
+  .result-score {
+    font-size:72px; font-weight:700; margin:20px 0;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .result-grade { font-size:24px; margin-bottom:20px; }
+  .result-details { text-align:left; margin-top:30px; }
+  .result-item {
+    padding:15px; border:1px solid #e5e7eb; border-radius:10px; margin-bottom:10px;
+  }
+  .result-item.correct { border-left:4px solid #10b981; }
+  .result-item.wrong { border-left:4px solid #ef4444; }
+  
+  /* Alert */
+  .alert {
+    padding:12px 18px; border-radius:10px; margin-bottom:15px;
+    font-size:14px; display:flex; align-items:center; gap:10px;
+  }
+  .alert-info { background:#dbeafe; color:#1e40af; border-left:4px solid #3b82f6; }
+  .alert-warning { background:#fef3c7; color:#92400e; border-left:4px solid #f59e0b; }
+  .alert-success { background:#d1fae5; color:#065f46; border-left:4px solid #10b981; }
+  .alert-danger { background:#fee2e2; color:#991b1b; border-left:4px solid #ef4444; }
+  
+  /* File upload */
+  .file-upload {
+    border:2px dashed #cbd5e1; border-radius:10px; padding:20px;
+    text-align:center; cursor:pointer; transition:all 0.2s;
+  }
+  .file-upload:hover { border-color:#667eea; background:#f8fafc; }
+  .file-upload input { display:none; }
+  
+  .action-buttons { display:flex; gap:8px; flex-wrap:wrap; }
+  
+  @media (max-width:768px) {
+    .sidebar { width:100%; height:auto; position:relative; }
+    .main-content { margin-left:0; }
+    .question-type-selector { grid-template-columns:1fr; }
+  }
+  .login-loading {
+    text-align:center; padding:20px; color:#667eea; font-weight:600; font-size:14px;
+  }
+  .login-loading .spinner {
+    width:28px; height:28px; margin:0 auto 12px; border:3px solid #e0e0e0;
+    border-top-color:#667eea; border-radius:50%; animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+
+<!-- ====== FIREBASE SETUP ======
+  1. Buka https://console.firebase.google.com -> buat project baru (gratis).
+  2. Di project, aktifkan "Firestore Database" (mode production/test, boleh mulai dari test mode).
+  3. Klik ikon web (</>) untuk mendaftarkan aplikasi web, lalu salin objek firebaseConfig
+     yang muncul dan tempelkan menggantikan nilai-nilai "GANTI_..." di bawah ini.
+  4. Di menu Firestore > Rules, pastikan aturan mengizinkan baca/tulis (untuk mulai cepat,
+     bisa pakai mode test yang otomatis dibuat Firebase, lalu diperketat kemudian).
+======================================= -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCGkIuHs6Hw20k7MdDdZDQYHVZMjuikstw",
+    authDomain: "asap-26a06.firebaseapp.com",
+    projectId: "asap-26a06",
+    storageBucket: "asap-26a06.firebasestorage.app",
+    messagingSenderId: "869467961013",
+    appId: "1:869467961013:web:1123b5f401d7b73d4130fc",
+    measurementId: "G-E99G7V68WD"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const dbFirestore = firebase.firestore();
+</script>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-container">
+  <div class="login-box">
+    <h1>🎓 CBT System</h1>
+    <p class="subtitle">Computer Based Test</p>
+    <div id="loginAlert"></div>
+    <div id="loginLoading" class="login-loading">
+      <div class="spinner"></div>
+      Memuat data dari server...
+    </div>
+    <div id="loginFormArea" class="hidden">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUsername" placeholder="Masukkan username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Masukkan password">
+      </div>
+      <button id="loginBtn" class="btn btn-primary btn-block" onclick="doLogin()">🔐 Login</button>
+      <p style="text-align:center; margin-top:20px; font-size:13px;">
+        <a href="#" onclick="openRegisterModal(); return false;" style="color:#667eea; text-decoration:none;">➕ Daftar sebagai Admin baru</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER ADMIN MODAL -->
+<div id="registerModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Daftar Admin Baru</h3>
+      <button class="close-btn" onclick="closeRegisterModal()">×</button>
+    </div>
+    <div id="registerAlert"></div>
+    <div class="form-group">
+      <label>Nama Lengkap</label>
+      <input type="text" id="regName" placeholder="Nama Anda">
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="regUsername" placeholder="Username untuk login">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="regPassword" placeholder="Minimal 4 karakter">
+    </div>
+    <div class="form-group">
+      <label>Konfirmasi Password</label>
+      <input type="password" id="regPasswordConfirm" placeholder="Ulangi password">
+    </div>
+    <div class="alert alert-info">
+      Setiap admin punya soal, pengguna, dan hasil ujian sendiri-sendiri — tidak terhubung dengan admin lain.
+    </div>
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button id="registerBtn" class="btn btn-primary" style="flex:1;" onclick="registerAdmin()">Daftar</button>
+      <button class="btn btn-secondary" onclick="closeRegisterModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="dashboard hidden">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>🎓 CBT Admin</h2>
+      <p id="adminName">Administrator</p>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a onclick="showAdminPage('dashboard')" class="active" id="menu-dashboard"><span class="icon">📊</span> Dashboard</a></li>
+      <li><a onclick="showAdminPage('questions')" id="menu-questions"><span class="icon">📝</span> Kelola Soal</a></li>
+      <li><a onclick="showAdminPage('users')" id="menu-users"><span class="icon">👥</span> Kelola Pengguna</a></li>
+      <li><a onclick="showAdminPage('results')" id="menu-results"><span class="icon">📈</span> Hasil Ujian</a></li>
+      <li><a onclick="showAdminPage('settings')" id="menu-settings"><span class="icon">⚙️</span> Pengaturan</a></li>
+      <li><a onclick="doLogout()"><span class="icon">🚪</span> Logout</a></li>
+    </ul>
+  </div>
+  
+  <div class="main-content">
+    <div class="page-header">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="user-info">
+        <span>👤</span>
+        <span id="currentUserDisplay">Admin</span>
+      </div>
+    </div>
+    
+    <!-- Dashboard Page -->
+    <div id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">📝</div>
+          <div class="stat-info">
+            <h4>Total Soal</h4>
+            <p id="statQuestions">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">👥</div>
+          <div class="stat-info">
+            <h4>Total Peserta</h4>
+            <p id="statUsers">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">✅</div>
+          <div class="stat-info">
+            <h4>Ujian Selesai</h4>
+            <p id="statCompleted">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">📊</div>
+          <div class="stat-info">
+            <h4>Rata-rata Nilai</h4>
+            <p id="statAverage">0</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header"><h3>📋 Panduan Singkat</h3></div>
+        <div class="alert alert-info">
+          <strong>Langkah 1:</strong> Tambahkan soal di menu "Kelola Soal" (Pilihan Ganda, Pilihan Ganda Kompleks, atau Benar/Salah)
+        </div>
+        <div class="alert alert-info">
+          <strong>Langkah 2:</strong> Tambahkan peserta di menu "Kelola Pengguna" atau gunakan template import
+        </div>
+        <div class="alert alert-info">
+          <strong>Langkah 3:</strong> Peserta login dan mengerjakan ujian
+        </div>
+        <div class="alert alert-info">
+          <strong>Langkah 4:</strong> Lihat hasil di menu "Hasil Ujian" dan export ke DOC/Excel
+        </div>
+      </div>
+    </div>
+    
+    <!-- Questions Page -->
+    <div id="page-questions" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>📝 Daftar Soal</h3>
+          <div class="action-buttons">
+            <button class="btn btn-success btn-sm" onclick="openTemplateImport('question')">📥 Import Template</button>
+            <button class="btn btn-primary btn-sm" onclick="openQuestionModal()">➕ Tambah Soal</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Jenis</th>
+                <th>Pertanyaan</th>
+                <th>Bobot</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="questionsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Users Page -->
+    <div id="page-users" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>👥 Daftar Pengguna</h3>
+          <div class="action-buttons">
+            <button class="btn btn-success btn-sm" onclick="openTemplateImport('user')">📥 Import Template</button>
+            <button class="btn btn-primary btn-sm" onclick="openUserModal()">➕ Tambah Pengguna</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Username</th>
+                <th>Nama Lengkap</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Results Page -->
+    <div id="page-results" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>📈 Hasil Ujian</h3>
+          <div class="action-buttons">
+            <button class="btn btn-success btn-sm" onclick="exportResultsExcel()">📊 Export Excel</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Peserta</th>
+                <th>Waktu Mulai</th>
+                <th>Waktu Selesai</th>
+                <th>Benar</th>
+                <th>Nilai</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Settings Page -->
+    <div id="page-settings" class="hidden">
+      <div class="card">
+        <div class="card-header"><h3>⚙️ Pengaturan Ujian</h3></div>
+        <div class="form-group">
+          <label>Judul Ujian</label>
+          <input type="text" id="settingTitle" placeholder="Contoh: Ujian Tengah Semester">
+        </div>
+        <div class="form-group">
+          <label>Durasi Ujian (menit)</label>
+          <input type="number" id="settingDuration" placeholder="60">
+        </div>
+        <div class="form-group">
+          <label>Deskripsi Ujian</label>
+          <textarea id="settingDescription" rows="3" placeholder="Deskripsi singkat tentang ujian"></textarea>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="settingAntiScreenshot" checked> Aktifkan Fitur Anti-Screenshot
+          </label>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Simpan Pengaturan</button>
+      </div>
+      
+      <div class="card">
+        <div class="card-header"><h3>🔑 Ganti Password Admin</h3></div>
+        <div class="form-group">
+          <label>Password Lama</label>
+          <input type="password" id="oldPassword">
+        </div>
+        <div class="form-group">
+          <label>Password Baru</label>
+          <input type="password" id="newPassword">
+        </div>
+        <button class="btn btn-warning" onclick="changeAdminPassword()">🔐 Ganti Password</button>
+      </div>
+      
+      <div class="card">
+        <div class="card-header"><h3>⚠️ Reset Data</h3></div>
+        <p style="margin-bottom:15px; color:#64748b;">Hapus semua data soal, pengguna, dan hasil ujian</p>
+        <button class="btn btn-danger" onclick="resetAllData()">🗑️ Reset Semua Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USER TEST INTERFACE -->
+<div id="userTest" class="hidden">
+  <div class="test-container">
+    <div class="test-header">
+      <div>
+        <h2 id="testTitle">Ujian</h2>
+        <p style="color:#64748b; font-size:13px;" id="testUserName"></p>
+      </div>
+      <div class="timer" id="testTimer">60:00</div>
+    </div>
+    
+    <div id="questionContainer"></div>
+    
+    <div class="card">
+      <div class="card-header"><h3>📋 Navigasi Soal</h3></div>
+      <div class="question-nav" id="questionNav"></div>
+      <div class="nav-buttons" style="margin-top:20px;">
+        <button class="btn btn-secondary" onclick="prevQuestion()">⬅️ Sebelumnya</button>
+        <button class="btn btn-primary" onclick="nextQuestion()">Selanjutnya ➡️</button>
+        <button class="btn btn-danger" onclick="submitTest()">📤 Kumpulkan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USER RESULT PAGE -->
+<div id="userResult" class="hidden">
+  <div class="test-container">
+    <div class="result-card">
+      <h2>🎉 Ujian Selesai!</h2>
+      <div class="result-score" id="userScore">0</div>
+      <div class="result-grade" id="userGrade">-</div>
+      <p style="color:#64748b;" id="userResultDetails"></p>
+      <div class="result-details" id="userResultDetail"></div>
+      <button class="btn btn-primary" style="margin-top:20px;" onclick="doLogout()">🚪 Keluar</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUESTION MODAL -->
+<div id="questionModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="questionModalTitle">Tambah Soal</h3>
+      <button class="close-btn" onclick="closeQuestionModal()">×</button>
+    </div>
+    
+    <div class="form-group">
+      <label>Jenis Soal</label>
+      <div class="question-type-selector">
+        <div class="type-option active" data-type="mc" onclick="selectQuestionType('mc')">
+          <div class="type-icon">🔘</div>
+          <div class="type-name">Pilihan Ganda</div>
+        </div>
+        <div class="type-option" data-type="mc_complex" onclick="selectQuestionType('mc_complex')">
+          <div class="type-icon">☑️</div>
+          <div class="type-name">PG Kompleks</div>
+        </div>
+        <div class="type-option" data-type="tf" onclick="selectQuestionType('tf')">
+          <div class="type-icon">✓✗</div>
+          <div class="type-name">Benar/Salah</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label>Pertanyaan</label>
+      <textarea id="qText" rows="3" placeholder="Tulis pertanyaan di sini"></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label>Gambar Soal (opsional)</label>
+      <input type="file" id="qImage" accept="image/*" onchange="previewImage(this,'qImagePreview')">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img id="qImagePreview" class="image-preview hidden">
+        <button type="button" id="qImageDeleteBtn" class="btn btn-danger btn-sm hidden" onclick="deleteQuestionImage()">🗑️ Hapus Gambar</button>
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label>Bobot Nilai</label>
+      <input type="number" id="qPoints" value="10" min="1">
+    </div>
+    
+    <!-- MC Options -->
+    <div id="mcOptions">
+      <label style="font-weight:600; margin-bottom:10px; display:block;">Pilihan Jawaban (pilih satu yang benar)</label>
+      <div id="mcOptionsContainer"></div>
+      <button class="btn btn-secondary btn-sm" onclick="addMcOption()">➕ Tambah Pilihan</button>
+    </div>
+    
+    <!-- MC Complex Options -->
+    <div id="mcComplexOptions" class="hidden">
+      <label style="font-weight:600; margin-bottom:10px; display:block;">Pilihan Jawaban (centang semua yang benar)</label>
+      <div id="mcComplexOptionsContainer"></div>
+      <button class="btn btn-secondary btn-sm" onclick="addMcComplexOption()">➕ Tambah Pilihan</button>
+    </div>
+    
+    <!-- TF Statements -->
+    <div id="tfOptions" class="hidden">
+      <label style="font-weight:600; margin-bottom:10px; display:block;">3 Pernyataan (tentukan Benar atau Salah)</label>
+      <div id="tfStatementsContainer"></div>
+    </div>
+    
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button class="btn btn-primary" onclick="saveQuestion()">💾 Simpan</button>
+      <button class="btn btn-secondary" onclick="closeQuestionModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div id="userModal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-header">
+      <h3 id="userModalTitle">Tambah Pengguna</h3>
+      <button class="close-btn" onclick="closeUserModal()">×</button>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="uUsername" placeholder="Username untuk login">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="text" id="uPassword" placeholder="Password">
+    </div>
+    <div class="form-group">
+      <label>Nama Lengkap</label>
+      <input type="text" id="uName" placeholder="Nama lengkap peserta">
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-primary" onclick="saveUser()">💾 Simpan</button>
+      <button class="btn btn-secondary" onclick="closeUserModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE IMPORT MODAL -->
+<div id="templateModal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3 id="templateModalTitle">Import Template</h3>
+      <button class="close-btn" onclick="closeTemplateModal()">×</button>
+    </div>
+    <div class="alert alert-info">
+      <strong>Panduan:</strong> Download template, isi sesuai format, lalu upload kembali file yang sudah diisi.
+    </div>
+    <button class="btn btn-success" style="width:100%; margin-bottom:15px;" onclick="downloadTemplate()">📥 Download Template</button>
+    <div class="form-group">
+      <label>Upload File Template (CSV)</label>
+      <input type="file" id="templateFile" accept=".csv">
+    </div>
+    <div id="templatePreview"></div>
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button class="btn btn-primary" onclick="processTemplate()">📤 Import Data</button>
+      <button class="btn btn-secondary" onclick="closeTemplateModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT DETAIL MODAL -->
+<div id="resultDetailModal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:800px;">
+    <div class="modal-header">
+      <h3>Detail Jawaban</h3>
+      <button class="close-btn" onclick="closeResultDetail()">×</button>
+    </div>
+    <div id="resultDetailContent"></div>
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button class="btn btn-success" onclick="exportResultDoc()">📄 Download DOC</button>
+      <button class="btn btn-secondary" onclick="closeResultDetail()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="blurOverlay" class="blur-overlay hidden">
+  <div>
+    <h2>⚠️ Perhatian</h2>
+    <p style="margin-top:15px;">Aplikasi sedang dalam mode ujian.<br>Jangan beralih aplikasi atau mengambil screenshot.</p>
+  </div>
+</div>
+
+<div id="watermark" class="watermark hidden"></div>
+
+<script>
+// ============ DATA STORAGE ============
+let DB = {
+  admin: null,
+  questions: [],
+  users: [],
+  results: [],
+  settings: {
+    title: 'Ujian Computer Based Test',
+    duration: 60,
+    description: 'Selamat mengerjakan!',
+    antiScreenshot: true
+  }
+};
+
+let currentUser = null;
+let currentAdminId = null;
+let currentTest = { answers:{}, currentQ:0, startTime:null, timerInterval:null };
+let editingQuestionId = null;
+let editingUserId = null;
+let templateType = null;
+let currentViewResult = null;
+
+// ============ DATA LAYER (Firestore) ============
+// Semua data (soal, pengguna, hasil, pengaturan) disimpan di Firestore, bukan
+// localStorage, supaya admin dan setiap peserta yang membuka di perangkat
+// berbeda melihat data yang sama.
+
+async function loadDB() {
+  try {
+    await migrateLegacyDataIfNeeded();
+    return true;
+  } catch (err) {
+    console.error('Gagal inisialisasi data:', err);
+    return false;
+  }
+}
+
+// Migrasi satu kali: jika sebelumnya aplikasi masih pakai 1 admin tunggal
+// (meta/admin, meta/settings, dan soal/pengguna/hasil tanpa adminId), data
+// lama itu dipindahkan menjadi admin pertama supaya tidak hilang.
+async function migrateLegacyDataIfNeeded() {
+  const adminsSnap = await dbFirestore.collection('admins').limit(1).get();
+  if (!adminsSnap.empty) return; // sudah pernah dimigrasi
+
+  const legacyAdminDoc = await dbFirestore.collection('meta').doc('admin').get();
+  const legacySettingsDoc = await dbFirestore.collection('meta').doc('settings').get();
+  const hasLegacy = legacyAdminDoc.exists || legacySettingsDoc.exists;
+
+  const newAdminId = 'admin_' + Date.now();
+  const adminData = legacyAdminDoc.exists
+    ? { id:newAdminId, username:legacyAdminDoc.data().username, password:legacyAdminDoc.data().password, name:legacyAdminDoc.data().name }
+    : { id:newAdminId, username:'admin', password:'admin123', name:'Administrator' };
+
+  await dbFirestore.collection('admins').doc(newAdminId).set(adminData);
+  await dbFirestore.collection('settings').doc(newAdminId).set(
+    legacySettingsDoc.exists ? legacySettingsDoc.data() : { title:'Ujian Computer Based Test', duration:60, description:'Selamat mengerjakan!', antiScreenshot:true }
+  );
+
+  if (!hasLegacy) return; // instalasi baru, tidak ada data lama untuk ditandai
+
+  const [qSnap, uSnap, rSnap] = await Promise.all([
+    dbFirestore.collection('questions').get(),
+    dbFirestore.collection('users').get(),
+    dbFirestore.collection('results').get()
+  ]);
+  const ops = [];
+  qSnap.docs.forEach(d => { if (!d.data().adminId) ops.push({ ref:d.ref, data:{ adminId:newAdminId } }); });
+  uSnap.docs.forEach(d => { if (!d.data().adminId) ops.push({ ref:d.ref, data:{ adminId:newAdminId } }); });
+  rSnap.docs.forEach(d => { if (!d.data().adminId) ops.push({ ref:d.ref, data:{ adminId:newAdminId } }); });
+  for (const group of chunkArray(ops, 450)) {
+    const batch = dbFirestore.batch();
+    group.forEach(op => batch.update(op.ref, op.data));
+    await batch.commit();
+  }
+}
+
+// Memuat data (soal, pengguna, hasil, pengaturan) khusus milik satu admin.
+async function loadAdminScopedData(adminId) {
+  const [qSnap, uSnap, rSnap, settingsDoc] = await Promise.all([
+    dbFirestore.collection('questions').where('adminId','==',adminId).get(),
+    dbFirestore.collection('users').where('adminId','==',adminId).get(),
+    dbFirestore.collection('results').where('adminId','==',adminId).get(),
+    dbFirestore.collection('settings').doc(adminId).get()
+  ]);
+  DB.questions = qSnap.docs.map(d => d.data());
+  DB.users = uSnap.docs.map(d => d.data());
+  DB.results = rSnap.docs.map(d => d.data());
+  DB.settings = settingsDoc.exists ? settingsDoc.data() : { title:'Ujian Computer Based Test', duration:60, description:'Selamat mengerjakan!', antiScreenshot:true };
+  currentAdminId = adminId;
+}
+
+// Pecah array menjadi beberapa kelompok (batas 500 operasi per batch Firestore).
+function chunkArray(arr, size) {
+  const out = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+
+// ============ ANTI SCREENSHOT ============
+function setupAntiScreenshot() {
+  if (!DB.settings.antiScreenshot) return;
+  
+  // Block PrintScreen
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'PrintScreen' || e.keyCode === 44) {
+      e.preventDefault();
+      alert('⚠️ Screenshot tidak diperbolehkan!');
+      navigator.clipboard && navigator.clipboard.writeText('');
+    }
+    // Block Ctrl+P, Ctrl+S, Ctrl+Shift+I
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 's' || e.key === 'P' || e.key === 'S')) {
+      e.preventDefault();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) {
+      e.preventDefault();
+    }
+    if (e.key === 'F12') e.preventDefault();
+  });
+  
+  // Block right click
+  document.addEventListener('contextmenu', (e) => {
+    if (currentUser && currentUser.role === 'user') {
+      e.preventDefault();
+    }
+  });
+  
+  // Blur detection
+  window.addEventListener('blur', () => {
+    if (currentUser && currentUser.role === 'user' && document.getElementById('userTest').classList.contains('hidden') === false) {
+      document.getElementById('blurOverlay').classList.remove('hidden');
+    }
+  });
+  window.addEventListener('focus', () => {
+    document.getElementById('blurOverlay').classList.add('hidden');
+  });
+  
+  // Visibility change
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && currentUser && currentUser.role === 'user') {
+      document.getElementById('blurOverlay').classList.remove('hidden');
+    } else {
+      document.getElementById('blurOverlay').classList.add('hidden');
+    }
+  });
+}
+
+function updateWatermark() {
+  const wm = document.getElementById('watermark');
+  if (currentUser && currentUser.role === 'user' && DB.settings.antiScreenshot) {
+    wm.classList.remove('hidden');
+    const text = `${currentUser.name} - ${currentUser.username}   `;
+    wm.style.backgroundImage = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='100'><text x='10' y='50' font-size='18' fill='black' opacity='0.3' transform='rotate(-30 50 50)'>${text}</text></svg>")`;
+    wm.style.backgroundSize = '400px 100px';
+  } else {
+    wm.classList.add('hidden');
+  }
+}
+
+// ============ LOGIN ============
+async function doLogin() {
+  const u = document.getElementById('loginUsername').value.trim();
+  const p = document.getElementById('loginPassword').value.trim();
+  
+  if (!u || !p) {
+    showAlert('loginAlert', 'Username dan password harus diisi!', 'danger');
+    return;
+  }
+
+  const loginBtn = document.getElementById('loginBtn');
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Memproses...';
+
+  try {
+    // Coba login sebagai admin
+    const adminSnap = await dbFirestore.collection('admins').where('username','==',u).limit(1).get();
+    if (!adminSnap.empty) {
+      const adminData = adminSnap.docs[0].data();
+      if (adminData.password !== p) {
+        showAlert('loginAlert', 'Username atau password salah!', 'danger');
+        return;
+      }
+      DB.admin = adminData;
+      await loadAdminScopedData(adminData.id);
+      currentUser = { username:u, name:adminData.name, role:'admin' };
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      document.getElementById('adminName').textContent = adminData.name;
+      document.getElementById('currentUserDisplay').textContent = adminData.name;
+      refreshDashboard();
+      return;
+    }
+
+    // Coba login sebagai peserta/siswa
+    const userSnap = await dbFirestore.collection('users').where('username','==',u).limit(1).get();
+    if (!userSnap.empty) {
+      const userData = userSnap.docs[0].data();
+      if (userData.password !== p) {
+        showAlert('loginAlert', 'Username atau password salah!', 'danger');
+        return;
+      }
+      await loadAdminScopedData(userData.adminId);
+
+      // Peserta boleh mengulang ujian; skor tertinggi tetap yang dipakai.
+      const attempts = DB.results.filter(r => r.userId === userData.id);
+      if (attempts.length > 0) {
+        const best = Math.max(...attempts.map(r => r.score));
+        const lanjut = confirm(`Anda sudah mengerjakan ujian ini sebanyak ${attempts.length}x.\nSkor tertinggi Anda saat ini: ${best.toFixed(1)}.\n\nKerjakan lagi? (skor tertinggi Anda akan tetap dipakai)`);
+        if (!lanjut) { return; }
+      }
+
+      currentUser = { ...userData, role:'user' };
+      document.getElementById('loginPage').classList.add('hidden');
+      startTest();
+      return;
+    }
+
+    showAlert('loginAlert', 'Username atau password salah!', 'danger');
+  } catch (err) {
+    console.error(err);
+    showAlert('loginAlert', 'Gagal terhubung ke server. Periksa koneksi internet Anda.', 'danger');
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = '🔐 Login';
+  }
+}
+
+function doLogout() {
+  if (currentTest.timerInterval) clearInterval(currentTest.timerInterval);
+  currentUser = null;
+  currentAdminId = null;
+  DB.admin = null;
+  DB.questions = [];
+  DB.users = [];
+  DB.results = [];
+  DB.settings = { title:'Ujian Computer Based Test', duration:60, description:'Selamat mengerjakan!', antiScreenshot:true };
+  currentTest = { answers:{}, currentQ:0, startTime:null, timerInterval:null };
+  document.getElementById('adminDashboard').classList.add('hidden');
+  document.getElementById('userTest').classList.add('hidden');
+  document.getElementById('userResult').classList.add('hidden');
+  document.getElementById('loginPage').classList.remove('hidden');
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  updateWatermark();
+}
+
+function openRegisterModal() {
+  document.getElementById('regName').value = '';
+  document.getElementById('regUsername').value = '';
+  document.getElementById('regPassword').value = '';
+  document.getElementById('regPasswordConfirm').value = '';
+  document.getElementById('registerAlert').innerHTML = '';
+  document.getElementById('registerModal').classList.remove('hidden');
+}
+
+function closeRegisterModal() {
+  document.getElementById('registerModal').classList.add('hidden');
+}
+
+async function registerAdmin() {
+  const name = document.getElementById('regName').value.trim();
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value.trim();
+  const confirmPw = document.getElementById('regPasswordConfirm').value.trim();
+
+  if (!name || !username || !password || !confirmPw) {
+    showAlert('registerAlert', 'Semua field harus diisi!', 'danger'); return;
+  }
+  if (password.length < 4) {
+    showAlert('registerAlert', 'Password minimal 4 karakter!', 'danger'); return;
+  }
+  if (password !== confirmPw) {
+    showAlert('registerAlert', 'Konfirmasi password tidak cocok!', 'danger'); return;
+  }
+
+  const btn = document.getElementById('registerBtn');
+  btn.disabled = true; btn.textContent = 'Memproses...';
+  try {
+    const [dupAdmin, dupUser] = await Promise.all([
+      dbFirestore.collection('admins').where('username','==',username).limit(1).get(),
+      dbFirestore.collection('users').where('username','==',username).limit(1).get()
+    ]);
+    if (!dupAdmin.empty || !dupUser.empty) {
+      showAlert('registerAlert', 'Username sudah digunakan, silakan pilih yang lain!', 'danger');
+      return;
+    }
+    const newAdminId = 'admin_' + Date.now();
+    const newAdmin = { id:newAdminId, username, password, name };
+    await dbFirestore.collection('admins').doc(newAdminId).set(newAdmin);
+    await dbFirestore.collection('settings').doc(newAdminId).set({
+      title:'Ujian Computer Based Test', duration:60, description:'Selamat mengerjakan!', antiScreenshot:true
+    });
+    alert('Registrasi berhasil! Silakan login dengan akun baru Anda.');
+    closeRegisterModal();
+    document.getElementById('loginUsername').value = username;
+    document.getElementById('loginPassword').value = '';
+  } catch (err) {
+    console.error(err);
+    showAlert('registerAlert', 'Gagal mendaftar. Periksa koneksi internet Anda.', 'danger');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Daftar';
+  }
+}
+
+function showAlert(id, msg, type='info') {
+  document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(() => { document.getElementById(id).innerHTML = ''; }, 4000);
+}
+
+// ============ ADMIN PAGES ============
+function showAdminPage(page) {
+  ['dashboard','questions','users','results','settings'].forEach(p => {
+    document.getElementById('page-'+p).classList.add('hidden');
+    document.getElementById('menu-'+p).classList.remove('active');
+  });
+  document.getElementById('page-'+page).classList.remove('hidden');
+  document.getElementById('menu-'+page).classList.add('active');
+  
+  const titles = { dashboard:'Dashboard', questions:'Kelola Soal', users:'Kelola Pengguna', results:'Hasil Ujian', settings:'Pengaturan' };
+  document.getElementById('pageTitle').textContent = titles[page];
+  
+  if (page === 'dashboard') refreshDashboard();
+  if (page === 'questions') renderQuestions();
+  if (page === 'users') renderUsers();
+  if (page === 'results') renderResults();
+  if (page === 'settings') loadSettings();
+}
+
+// Karena siswa boleh mengulang ujian, ambil hanya percobaan dengan skor
+// tertinggi per siswa untuk ditampilkan sebagai hasil resminya.
+function bestResultsPerUser() {
+  const map = {};
+  DB.results.forEach(r => {
+    if (!map[r.userId] || r.score > map[r.userId].score) map[r.userId] = r;
+  });
+  return Object.values(map);
+}
+
+function refreshDashboard() {
+  const best = bestResultsPerUser();
+  document.getElementById('statQuestions').textContent = DB.questions.length;
+  document.getElementById('statUsers').textContent = DB.users.length;
+  document.getElementById('statCompleted').textContent = best.length;
+  const avg = best.length ? (best.reduce((s,r)=>s+r.score,0)/best.length).toFixed(1) : 0;
+  document.getElementById('statAverage').textContent = avg;
+}
+
+// ============ QUESTIONS ============
+function renderQuestions() {
+  const tbody = document.getElementById('questionsTable');
+  if (DB.questions.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:#94a3b8;">Belum ada soal. Klik "Tambah Soal" untuk memulai.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = DB.questions.map((q,i) => {
+    const types = { mc:'Pilihan Ganda', mc_complex:'PG Kompleks', tf:'Benar/Salah' };
+    const preview = q.text.length > 60 ? q.text.substring(0,60)+'...' : q.text;
+    return `<tr>
+      <td>${i+1}</td>
+      <td><span class="badge badge-info">${types[q.type]}</span></td>
+      <td>${preview}${q.image?' 🖼️':''}</td>
+      <td>${q.points}</td>
+      <td>
+        <button class="btn btn-warning btn-sm" onclick="editQuestion(${q.id})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openQuestionModal(id=null) {
+  editingQuestionId = id;
+  document.getElementById('questionModal').classList.remove('hidden');
+  document.getElementById('questionModalTitle').textContent = id ? 'Edit Soal' : 'Tambah Soal';
+  
+  if (id) {
+    const q = DB.questions.find(x => x.id === id);
+    document.getElementById('qText').value = q.text;
+    document.getElementById('qPoints').value = q.points;
+    if (q.image) {
+      document.getElementById('qImagePreview').src = q.image;
+      document.getElementById('qImagePreview').classList.remove('hidden');
+      document.getElementById('qImageDeleteBtn').classList.remove('hidden');
+    } else {
+      document.getElementById('qImagePreview').classList.add('hidden');
+      document.getElementById('qImageDeleteBtn').classList.add('hidden');
+    }
+    selectQuestionType(q.type);
+    if (q.type === 'mc') {
+      document.getElementById('mcOptionsContainer').innerHTML = '';
+      q.options.forEach((opt,i) => addMcOption(opt.text, i === q.correctAnswer, opt.image));
+    } else if (q.type === 'mc_complex') {
+      document.getElementById('mcComplexOptionsContainer').innerHTML = '';
+      q.options.forEach((opt,i) => addMcComplexOption(opt.text, q.correctAnswers.includes(i), opt.image));
+    } else if (q.type === 'tf') {
+      document.getElementById('tfStatementsContainer').innerHTML = '';
+      q.statements.forEach((s,i) => addTfStatement(s.text, s.answer));
+    }
+  } else {
+    document.getElementById('qText').value = '';
+    document.getElementById('qPoints').value = 10;
+    document.getElementById('qImage').value = '';
+    document.getElementById('qImagePreview').classList.add('hidden');
+    document.getElementById('qImageDeleteBtn').classList.add('hidden');
+    selectQuestionType('mc');
+  }
+}
+
+function closeQuestionModal() {
+  document.getElementById('questionModal').classList.add('hidden');
+  editingQuestionId = null;
+}
+
+function selectQuestionType(type) {
+  document.querySelectorAll('.type-option').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.type-option[data-type="${type}"]`).classList.add('active');
+  document.getElementById('mcOptions').classList.add('hidden');
+  document.getElementById('mcComplexOptions').classList.add('hidden');
+  document.getElementById('tfOptions').classList.add('hidden');
+  
+  if (type === 'mc') {
+    document.getElementById('mcOptions').classList.remove('hidden');
+    if (document.getElementById('mcOptionsContainer').children.length === 0) {
+      addMcOption(); addMcOption(); addMcOption(); addMcOption();
+    }
+  } else if (type === 'mc_complex') {
+    document.getElementById('mcComplexOptions').classList.remove('hidden');
+    if (document.getElementById('mcComplexOptionsContainer').children.length === 0) {
+      addMcComplexOption(); addMcComplexOption(); addMcComplexOption(); addMcComplexOption();
+    }
+  } else if (type === 'tf') {
+    document.getElementById('tfOptions').classList.remove('hidden');
+    if (document.getElementById('tfStatementsContainer').children.length === 0) {
+      addTfStatement(); addTfStatement(); addTfStatement();
+    }
+  }
+}
+
+function addMcOption(text='', correct=false, image=null) {
+  const container = document.getElementById('mcOptionsContainer');
+  const idx = container.children.length;
+  const div = document.createElement('div');
+  div.className = 'option-row';
+  div.innerHTML = `
+    <input type="radio" name="mcCorrect" ${correct?'checked':''}>
+    <input type="text" placeholder="Pilihan ${String.fromCharCode(65+idx)}" value="${text}">
+    <input type="file" accept="image/*" onchange="handleOptionImage(this)" style="width:auto;">
+    <img class="option-image-preview image-preview ${image?'':'hidden'}" src="${image||''}" style="max-width:50px; max-height:50px;">
+    <button type="button" class="option-image-delete-btn btn btn-danger btn-sm ${image?'':'hidden'}" onclick="deleteOptionImage(this)" title="Hapus gambar opsi">🗑️</button>
+    <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>
+  `;
+  container.appendChild(div);
+}
+
+function addMcComplexOption(text='', correct=false, image=null) {
+  const container = document.getElementById('mcComplexOptionsContainer');
+  const idx = container.children.length;
+  const div = document.createElement('div');
+  div.className = 'option-row';
+  div.innerHTML = `
+    <input type="checkbox" ${correct?'checked':''}>
+    <input type="text" placeholder="Pilihan ${String.fromCharCode(65+idx)}" value="${text}">
+    <input type="file" accept="image/*" onchange="handleOptionImage(this)" style="width:auto;">
+    <img class="option-image-preview image-preview ${image?'':'hidden'}" src="${image||''}" style="max-width:50px; max-height:50px;">
+    <button type="button" class="option-image-delete-btn btn btn-danger btn-sm ${image?'':'hidden'}" onclick="deleteOptionImage(this)" title="Hapus gambar opsi">🗑️</button>
+    <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>
+  `;
+  container.appendChild(div);
+}
+
+function addTfStatement(text='', answer=null) {
+  const container = document.getElementById('tfStatementsContainer');
+  const div = document.createElement('div');
+  div.className = 'tf-statement';
+  div.innerHTML = `
+    <input type="text" placeholder="Pernyataan..." value="${text}" style="width:100%; padding:10px; border:2px solid #e5e7eb; border-radius:8px; margin-bottom:10px;">
+    <div class="tf-buttons">
+      <button type="button" class="tf-btn true-btn ${answer===true?'selected':''}" onclick="selectTf(this, true)">✓ Benar</button>
+      <button type="button" class="tf-btn false-btn ${answer===false?'selected':''}" onclick="selectTf(this, false)">✗ Salah</button>
+    </div>
+  `;
+  container.appendChild(div);
+}
+
+function selectTf(btn, val) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  parent.dataset.answer = val;
+}
+
+// Mengecilkan & mengompres gambar sebelum disimpan, supaya ukuran dokumen
+// soal tetap kecil (batas 1MB per dokumen di Firestore) dan hemat kuota.
+function compressImage(file, maxWidth=900, quality=0.6) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Gagal membaca gambar'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleOptionImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const preview = input.parentElement.querySelector('.option-image-preview');
+  const deleteBtn = input.parentElement.querySelector('.option-image-delete-btn');
+  try {
+    const dataUrl = await compressImage(file, 400, 0.6);
+    preview.src = dataUrl;
+    preview.classList.remove('hidden');
+    deleteBtn.classList.remove('hidden');
+  } catch (err) {
+    console.error(err);
+    alert('Gagal memproses gambar opsi jawaban.');
+  }
+}
+
+function deleteOptionImage(btn) {
+  const row = btn.parentElement;
+  const preview = row.querySelector('.option-image-preview');
+  const fileInput = row.querySelector('input[type="file"]');
+  preview.src = '';
+  preview.classList.add('hidden');
+  fileInput.value = '';
+  btn.classList.add('hidden');
+}
+
+async function previewImage(input, previewId) {
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImage(file, 900, 0.6);
+    document.getElementById(previewId).src = dataUrl;
+    document.getElementById(previewId).classList.remove('hidden');
+    if (previewId === 'qImagePreview') document.getElementById('qImageDeleteBtn').classList.remove('hidden');
+  } catch (err) {
+    console.error(err);
+    alert('Gagal memproses gambar.');
+  }
+}
+
+function deleteQuestionImage() {
+  document.getElementById('qImagePreview').src = '';
+  document.getElementById('qImagePreview').classList.add('hidden');
+  document.getElementById('qImageDeleteBtn').classList.add('hidden');
+  document.getElementById('qImage').value = '';
+}
+
+async function saveQuestion() {
+  const type = document.querySelector('.type-option.active').dataset.type;
+  const text = document.getElementById('qText').value.trim();
+  const points = parseInt(document.getElementById('qPoints').value) || 10;
+  const imgPreview = document.getElementById('qImagePreview');
+  const image = imgPreview.classList.contains('hidden') ? null : imgPreview.src;
+  
+  if (!text) { alert('Pertanyaan harus diisi!'); return; }
+  
+  let question = { id: editingQuestionId || Date.now(), adminId: currentAdminId, type, text, image, points };
+  
+  if (type === 'mc') {
+    const rows = document.querySelectorAll('#mcOptionsContainer .option-row');
+    if (rows.length < 2) { alert('Minimal 2 pilihan jawaban!'); return; }
+    const options = [];
+    let correctIdx = -1;
+    rows.forEach((row, i) => {
+      const txt = row.querySelector('input[type="text"]').value.trim();
+      const checked = row.querySelector('input[type="radio"]').checked;
+      const imgEl = row.querySelector('.option-image-preview');
+      const optImage = imgEl && !imgEl.classList.contains('hidden') ? imgEl.src : null;
+      if (!txt) return;
+      options.push({ text:txt, image:optImage });
+      if (checked) correctIdx = options.length - 1;
+    });
+    if (options.length < 2) { alert('Minimal 2 pilihan jawaban terisi!'); return; }
+    if (correctIdx === -1) { alert('Pilih satu jawaban yang benar!'); return; }
+    question.options = options;
+    question.correctAnswer = correctIdx;
+  } else if (type === 'mc_complex') {
+    const rows = document.querySelectorAll('#mcComplexOptionsContainer .option-row');
+    if (rows.length < 2) { alert('Minimal 2 pilihan jawaban!'); return; }
+    const options = [];
+    const correctAnswers = [];
+    rows.forEach((row, i) => {
+      const txt = row.querySelector('input[type="text"]').value.trim();
+      const checked = row.querySelector('input[type="checkbox"]').checked;
+      const imgEl = row.querySelector('.option-image-preview');
+      const optImage = imgEl && !imgEl.classList.contains('hidden') ? imgEl.src : null;
+      if (!txt) return;
+      options.push({ text:txt, image:optImage });
+      if (checked) correctAnswers.push(options.length - 1);
+    });
+    if (options.length < 2) { alert('Minimal 2 pilihan jawaban terisi!'); return; }
+    if (correctAnswers.length === 0) { alert('Pilih minimal satu jawaban yang benar!'); return; }
+    question.options = options;
+    question.correctAnswers = correctAnswers;
+  } else if (type === 'tf') {
+    const rows = document.querySelectorAll('#tfStatementsContainer .tf-statement');
+    if (rows.length !== 3) { alert('Harus ada tepat 3 pernyataan!'); return; }
+    const statements = [];
+    rows.forEach(row => {
+      const txt = row.querySelector('input[type="text"]').value.trim();
+      const btns = row.querySelectorAll('.tf-btn');
+      const answer = btns[0].classList.contains('selected') ? true : (btns[1].classList.contains('selected') ? false : null);
+      if (!txt) return;
+      if (answer === null) return;
+      statements.push({ text:txt, answer });
+    });
+    if (statements.length !== 3) { alert('Lengkapi 3 pernyataan dan tentukan Benar/Salah untuk masing-masing!'); return; }
+    question.statements = statements;
+  }
+  
+  try {
+    await dbFirestore.collection('questions').doc(String(question.id)).set(question);
+  } catch (err) {
+    console.error(err);
+    alert('Gagal menyimpan soal ke server. Periksa koneksi internet Anda, lalu coba lagi.');
+    return;
+  }
+
+  if (editingQuestionId) {
+    const idx = DB.questions.findIndex(q => q.id === editingQuestionId);
+    DB.questions[idx] = question;
+  } else {
+    DB.questions.push(question);
+  }
+  closeQuestionModal();
+  renderQuestions();
+}
+
+function editQuestion(id) { openQuestionModal(id); }
+
+async function deleteQuestion(id) {
+  if (!confirm('Hapus soal ini?')) return;
+  try {
+    await dbFirestore.collection('questions').doc(String(id)).delete();
+  } catch (err) {
+    console.error(err);
+    alert('Gagal menghapus soal di server.');
+    return;
+  }
+  DB.questions = DB.questions.filter(q => q.id !== id);
+  renderQuestions();
+}
+
+// ============ USERS ============
+function renderUsers() {
+  const tbody = document.getElementById('usersTable');
+  if (DB.users.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:#94a3b8;">Belum ada pengguna. Klik "Tambah Pengguna" untuk memulai.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = DB.users.map((u,i) => {
+    const completed = DB.results.some(r => r.userId === u.id);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${u.username}</strong></td>
+      <td>${u.name}</td>
+      <td><span class="badge ${completed?'badge-success':'badge-warning'}">${completed?'Selesai':'Belum'}</span></td>
+      <td>
+        <button class="btn btn-warning btn-sm" onclick="editUser(${u.id})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openUserModal(id=null) {
+  editingUserId = id;
+  document.getElementById('userModal').classList.remove('hidden');
+  document.getElementById('userModalTitle').textContent = id ? 'Edit Pengguna' : 'Tambah Pengguna';
+  if (id) {
+    const u = DB.users.find(x => x.id === id);
+    document.getElementById('uUsername').value = u.username;
+    document.getElementById('uPassword').value = u.password;
+    document.getElementById('uName').value = u.name;
+  } else {
+    document.getElementById('uUsername').value = '';
+    document.getElementById('uPassword').value = '';
+    document.getElementById('uName').value = '';
+  }
+}
+
+function closeUserModal() {
+  document.getElementById('userModal').classList.add('hidden');
+  editingUserId = null;
+}
+
+async function saveUser() {
+  const username = document.getElementById('uUsername').value.trim();
+  const password = document.getElementById('uPassword').value.trim();
+  const name = document.getElementById('uName').value.trim();
+  if (!username || !password || !name) { alert('Semua field harus diisi!'); return; }
+  
+  try {
+    // Username harus unik lintas seluruh sistem (admin & siswa admin lain),
+    // karena satu halaman login dipakai bersama.
+    const [dupUserSnap, dupAdminSnap] = await Promise.all([
+      dbFirestore.collection('users').where('username','==',username).get(),
+      dbFirestore.collection('admins').where('username','==',username).limit(1).get()
+    ]);
+    const conflictUser = dupUserSnap.docs.some(d => d.data().id !== editingUserId);
+    if (conflictUser || !dupAdminSnap.empty) {
+      alert('Username sudah digunakan, silakan pilih yang lain!');
+      return;
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Gagal memeriksa username. Periksa koneksi internet Anda.');
+    return;
+  }
+  
+  const userObj = editingUserId
+    ? { ...DB.users.find(u => u.id === editingUserId), username, password, name }
+    : { id:Date.now(), adminId:currentAdminId, username, password, name };
+
+  try {
+    await dbFirestore.collection('users').doc(String(userObj.id)).set(userObj);
+  } catch (err) {
+    console.error(err);
+    alert('Gagal menyimpan pengguna ke server.');
+    return;
+  }
+
+  if (editingUserId) {
+    const idx = DB.users.findIndex(u => u.id === editingUserId);
+    DB.users[idx] = userObj;
+  } else {
+    DB.users.push(userObj);
+  }
+  closeUserModal();
+  renderUsers();
+}
+
+function editUser(id) { openUserModal(id); }
+
+async function deleteUser(id) {
+  if (!confirm('Hapus pengguna ini?')) return;
+  const relatedResults = DB.results.filter(r => r.userId === id);
+  try {
+    const batch = dbFirestore.batch();
+    batch.delete(dbFirestore.collection('users').doc(String(id)));
+    relatedResults.forEach(r => batch.delete(dbFirestore.collection('results').doc(String(r.id))));
+    await batch.commit();
+  } catch (err) {
+    console.error(err);
+    alert('Gagal menghapus pengguna di server.');
+    return;
+  }
+  DB.users = DB.users.filter(u => u.id !== id);
+  DB.results = DB.results.filter(r => r.userId !== id);
+  renderUsers();
+}
+
+// ============ RESULTS ============
+function renderResults() {
+  const tbody = document.getElementById('resultsTable');
+  const best = bestResultsPerUser();
+  if (best.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#94a3b8;">Belum ada hasil ujian.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = best.map((r,i) => {
+    const user = DB.users.find(u => u.id === r.userId);
+    const attemptCount = DB.results.filter(x => x.userId === r.userId).length;
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${user?user.name:'Unknown'}</strong><br><small style="color:#64748b;">${user?user.username:''}</small></td>
+      <td>${new Date(r.startTime).toLocaleString('id-ID')}</td>
+      <td>${new Date(r.endTime).toLocaleString('id-ID')}</td>
+      <td>${r.correct}/${r.total}</td>
+      <td><span class="badge ${r.score>=70?'badge-success':'badge-danger'}">${r.score.toFixed(1)}</span>${attemptCount>1?`<br><small style="color:#64748b;">terbaik dari ${attemptCount}x percobaan</small>`:''}</td>
+      <td>
+        <button class="btn btn-primary btn-sm" onclick="viewResultDetail(${r.id})">👁️ Detail</button>
+        <button class="btn btn-success btn-sm" onclick="exportSingleResultDoc(${r.id})">📄 DOC</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function viewResultDetail(id) {
+  currentViewResult = DB.results.find(r => r.id === id);
+  if (!currentViewResult) return;
+  const user = DB.users.find(u => u.id === currentViewResult.userId);
+  
+  let html = `<div class="alert alert-info">
+    <strong>Peserta:</strong> ${user.name} (${user.username})<br>
+    <strong>Nilai:</strong> ${currentViewResult.score.toFixed(1)} | <strong>Benar:</strong> ${currentViewResult.correct}/${currentViewResult.total}
+  </div>`;
+  
+  currentViewResult.details.forEach((d,i) => {
+    const q = DB.questions.find(x => x.id === d.questionId);
+    if (!q) return;
+    html += `<div class="result-item ${d.correct?'correct':'wrong'}">
+      <strong>Soal ${i+1}:</strong> ${q.text}<br>
+      <small>Jawaban Anda: ${formatAnswer(d.answer, q)}</small><br>
+      <small style="color:#10b981;">Kunci: ${formatAnswer(d.correctAnswer, q)}</small><br>
+      <small>Status: <strong>${d.correct?'✅ Benar':'❌ Salah'}</strong></small>
+    </div>`;
+  });
+  
+  document.getElementById('resultDetailContent').innerHTML = html;
+  document.getElementById('resultDetailModal').classList.remove('hidden');
+}
+
+function formatAnswer(ans, q) {
+  if (ans === null || ans === undefined) return '(tidak dijawab)';
+  if (q.type === 'mc') return q.options[ans] ? q.options[ans].text : '-';
+  if (q.type === 'mc_complex') {
+    if (!Array.isArray(ans)) return '-';
+    return ans.map(i => q.options[i] ? q.options[i].text : '').filter(x=>x).join(', ');
+  }
+  if (q.type === 'tf') {
+    if (!Array.isArray(ans)) return '-';
+    return ans.map((a,i) => `P${i+1}:${a===true?'Benar':a===false?'Salah':'-'}`).join(', ');
+  }
+  return '-';
+}
+
+function closeResultDetail() {
+  document.getElementById('resultDetailModal').classList.add('hidden');
+  currentViewResult = null;
+}
+
+function exportSingleResultDoc(id) {
+  const r = DB.results.find(x => x.id === id);
+  if (!r) return;
+  const user = DB.users.find(u => u.id === r.userId);
+  generateDoc(r, user);
+}
+
+function exportResultDoc() {
+  if (!currentViewResult) return;
+  const user = DB.users.find(u => u.id === currentViewResult.userId);
+  generateDoc(currentViewResult, user);
+}
+
+function generateDoc(result, user) {
+  let html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+  <head><meta charset="UTF-8"><title>Hasil Ujian</title>
+  <style>body{font-family:Arial;} h1{color:#667eea;} table{border-collapse:collapse; width:100%;} th,td{border:1px solid #999; padding:8px;} th{background:#667eea; color:#fff;}</style></head>
+  <body>
+  <h1>Hasil Ujian - ${DB.settings.title}</h1>
+  <p><strong>Nama:</strong> ${user.name}</p>
+  <p><strong>Username:</strong> ${user.username}</p>
+  <p><strong>Waktu Mulai:</strong> ${new Date(result.startTime).toLocaleString('id-ID')}</p>
+  <p><strong>Waktu Selesai:</strong> ${new Date(result.endTime).toLocaleString('id-ID')}</p>
+  <p><strong>Nilai:</strong> ${result.score.toFixed(1)}</p>
+  <p><strong>Benar:</strong> ${result.correct} dari ${result.total} soal</p>
+  <h2>Detail Jawaban</h2>
+  <table>
+    <tr><th>No</th><th>Pertanyaan</th><th>Jawaban Peserta</th><th>Kunci Jawaban</th><th>Status</th></tr>`;
+  
+  result.details.forEach((d,i) => {
+    const q = DB.questions.find(x => x.id === d.questionId);
+    if (!q) return;
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${q.text}</td>
+      <td>${formatAnswer(d.answer, q)}</td>
+      <td>${formatAnswer(d.correctAnswer, q)}</td>
+      <td>${d.correct?'✅ Benar':'❌ Salah'}</td>
+    </tr>`;
+  });
+  
+  html += `</table></body></html>`;
+  
+  const blob = new Blob([html], { type:'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Hasil_${user.username}_${Date.now()}.doc`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportResultsExcel() {
+  const best = bestResultsPerUser();
+  if (best.length === 0) { alert('Belum ada hasil!'); return; }
+  
+  let csv = 'No,Username,Nama,Waktu Mulai,Waktu Selesai,Jumlah Soal,Benar,Salah,Tidak Dijawab,Nilai,Jumlah Percobaan\n';
+  best.forEach((r,i) => {
+    const user = DB.users.find(u => u.id === r.userId);
+    const wrong = r.total - r.correct - (r.details.filter(d => d.answer === null || d.answer === undefined).length);
+    const unanswered = r.details.filter(d => d.answer === null || d.answer === undefined).length;
+    const attemptCount = DB.results.filter(x => x.userId === r.userId).length;
+    csv += `${i+1},"${user.username}","${user.name}","${new Date(r.startTime).toLocaleString('id-ID')}","${new Date(r.endTime).toLocaleString('id-ID')}",${r.total},${r.correct},${wrong},${unanswered},${r.score.toFixed(1)},${attemptCount}\n`;
+  });
+  
+  const blob = new Blob(['\ufeff'+csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Hasil_Ujian_${Date.now()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============ SETTINGS ============
+function loadSettings() {
+  document.getElementById('settingTitle').value = DB.settings.title;
+  document.getElementById('settingDuration').value = DB.settings.duration;
+  document.getElementById('settingDescription').value = DB.settings.description;
+  document.getElementById('settingAntiScreenshot').checked = DB.settings.antiScreenshot;
+}
+
+async function saveSettings() {
+  const prev = { ...DB.settings };
+  DB.settings.title = document.getElementById('settingTitle').value || 'Ujian';
+  DB.settings.duration = parseInt(document.getElementById('settingDuration').value) || 60;
+  DB.settings.description = document.getElementById('settingDescription').value;
+  DB.settings.antiScreenshot = document.getElementById('settingAntiScreenshot').checked;
+  try {
+    await dbFirestore.collection('settings').doc(currentAdminId).set(DB.settings);
+    alert('Pengaturan disimpan!');
+  } catch (err) {
+    console.error(err);
+    DB.settings = prev;
+    alert('Gagal menyimpan pengaturan ke server.');
+  }
+}
+
+async function changeAdminPassword() {
+  const old = document.getElementById('oldPassword').value;
+  const newP = document.getElementById('newPassword').value;
+  if (old !== DB.admin.password) { alert('Password lama salah!'); return; }
+  if (!newP || newP.length < 4) { alert('Password baru minimal 4 karakter!'); return; }
+  const prevPassword = DB.admin.password;
+  DB.admin.password = newP;
+  try {
+    await dbFirestore.collection('admins').doc(currentAdminId).set(DB.admin);
+  } catch (err) {
+    console.error(err);
+    DB.admin.password = prevPassword;
+    alert('Gagal menyimpan password ke server.');
+    return;
+  }
+  alert('Password berhasil diubah!');
+  document.getElementById('oldPassword').value = '';
+  document.getElementById('newPassword').value = '';
+}
+
+async function resetAllData() {
+  if (!confirm('Yakin ingin menghapus SEMUA data? Tindakan ini tidak bisa dibatalkan!')) return;
+  if (!confirm('Benar-benar yakin? Semua soal, pengguna, dan hasil akan dihapus!')) return;
+  try {
+    const allDeletes = [
+      ...DB.questions.map(q => ({ col:'questions', id:q.id })),
+      ...DB.users.map(u => ({ col:'users', id:u.id })),
+      ...DB.results.map(r => ({ col:'results', id:r.id }))
+    ];
+    for (const group of chunkArray(allDeletes, 450)) {
+      const batch = dbFirestore.batch();
+      group.forEach(item => batch.delete(dbFirestore.collection(item.col).doc(String(item.id))));
+      await batch.commit();
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Gagal mereset data di server.');
+    return;
+  }
+  DB.questions = [];
+  DB.users = [];
+  DB.results = [];
+  refreshDashboard();
+  alert('Semua data telah direset!');
+}
+
+// ============ TEMPLATE IMPORT ============
+function openTemplateImport(type) {
+  templateType = type;
+  document.getElementById('templateModal').classList.remove('hidden');
+  document.getElementById('templateModalTitle').textContent = type === 'question' ? 'Import Template Soal' : 'Import Template Pengguna';
+  document.getElementById('templateFile').value = '';
+  document.getElementById('templatePreview').innerHTML = '';
+}
+
+function closeTemplateModal() {
+  document.getElementById('templateModal').classList.add('hidden');
+  templateType = null;
+}
+
+function downloadTemplate() {
+  let csv = '';
+  if (templateType === 'question') {
+    csv = 'type,text,points,option_A,option_B,option_C,option_D,correct_answer\n';
+    csv += 'mc,"Ibukota Indonesia adalah?",10,Jakarta,Bandung,Surabaya,Medan,A\n';
+    csv += 'mc,"2 + 2 = ?",5,3,4,5,6,B\n';
+    csv += 'mc_complex,"Yang termasuk buah-buahan:",10,Apel,Wortel,Mangga,Pisang,"A,C,D"\n';
+    csv += 'tf,"Teks: Matahari terbit dari timur.\n1. Matahari adalah bintang\n2. Bumi berputar pada porosnya\n3. Bulan lebih besar dari matahari",10,Benar,Benar,Salah,"B,B,S"\n';
+  } else {
+    csv = 'username,password,name\n';
+    csv += 'peserta1,password1,Budi Santoso\n';
+    csv += 'peserta2,password2,Siti Aminah\n';
+    csv += 'peserta3,password3,Ahmad Fauzi\n';
+  }
+  
+  const blob = new Blob(['\ufeff'+csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `template_${templateType}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function processTemplate() {
+  const file = document.getElementById('templateFile').files[0];
+  if (!file) { alert('Pilih file terlebih dahulu!'); return; }
+  
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const text = e.target.result.replace(/^\ufeff/, '');
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { alert('File kosong atau tidak valid!'); return; }
+      
+      const headers = parseCSVLine(lines[0]);
+      const data = lines.slice(1).map(l => parseCSVLine(l));
+      
+      let count = 0;
+      const newItems = [];
+      if (templateType === 'user') {
+        data.forEach(row => {
+          if (row.length < 3) return;
+          const [username, password, name] = row;
+          if (!username || !password || !name) return;
+          if (DB.users.find(u => u.username === username)) return;
+          const user = { id: Date.now() + Math.round(Math.random()*100000), adminId:currentAdminId, username, password, name };
+          newItems.push({ col:'users', item:user });
+          count++;
+        });
+      } else if (templateType === 'question') {
+        data.forEach(row => {
+          try {
+            const q = parseQuestionRow(headers, row);
+            if (q) { q.adminId = currentAdminId; newItems.push({ col:'questions', item:q }); count++; }
+          } catch(err) { console.error(err); }
+        });
+      }
+
+      try {
+        for (const group of chunkArray(newItems, 450)) {
+          const batch = dbFirestore.batch();
+          group.forEach(({col, item}) => batch.set(dbFirestore.collection(col).doc(String(item.id)), item));
+          await batch.commit();
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Sebagian/semua data gagal disimpan ke server. Periksa koneksi internet Anda.');
+        return;
+      }
+
+      if (templateType === 'user') {
+        newItems.forEach(({item}) => DB.users.push(item));
+        alert(`${count} pengguna berhasil diimport!`);
+      } else if (templateType === 'question') {
+        newItems.forEach(({item}) => DB.questions.push(item));
+        alert(`${count} soal berhasil diimport!`);
+      }
+      closeTemplateModal();
+      if (templateType === 'question') renderQuestions();
+      else renderUsers();
+    } catch(err) {
+      alert('Error: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQuotes && line[i+1] === '"') { current += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (c === ',' && !inQuotes) {
+      result.push(current); current = '';
+    } else {
+      current += c;
+    }
+  }
+  result.push(current);
+  return result;
+}
+
+function parseQuestionRow(headers, row) {
+  const obj = {};
+  headers.forEach((h,i) => obj[h] = row[i] || '');
+  
+  const type = obj.type || 'mc';
+  const text = obj.text || '';
+  const points = parseInt(obj.points) || 10;
+  if (!text) return null;
+  
+  const q = { id:Date.now()+Math.random(), type, text, points, image:null };
+  
+  if (type === 'mc') {
+    const options = [];
+    ['option_A','option_B','option_C','option_D','option_E'].forEach(k => {
+      if (obj[k]) options.push({ text:obj[k], image:null });
+    });
+    const correctLetter = (obj.correct_answer || 'A').toUpperCase();
+    const correctIdx = correctLetter.charCodeAt(0) - 65;
+    if (options.length < 2 || correctIdx >= options.length) return null;
+    q.options = options;
+    q.correctAnswer = correctIdx;
+  } else if (type === 'mc_complex') {
+    const options = [];
+    ['option_A','option_B','option_C','option_D','option_E'].forEach(k => {
+      if (obj[k]) options.push({ text:obj[k], image:null });
+    });
+    const letters = (obj.correct_answer || 'A').split(',').map(s => s.trim().toUpperCase());
+    const correctAnswers = letters.map(l => l.charCodeAt(0)-65).filter(i => i < options.length);
+    if (options.length < 2 || correctAnswers.length === 0) return null;
+    q.options = options;
+    q.correctAnswers = correctAnswers;
+  } else if (type === 'tf') {
+    const answers = (obj.correct_answer || 'B,B,S').split(',').map(s => s.trim().toUpperCase());
+    const statements = [];
+    for (let i = 1; i <= 3; i++) {
+      const key = `option_${String.fromCharCode(64+i)}`;
+      if (!obj[key]) return null;
+      const ans = answers[i-1];
+      if (ans !== 'B' && ans !== 'S') return null;
+      statements.push({ text:obj[key], answer: ans === 'B' });
+    }
+    q.statements = statements;
+  }
+  return q;
+}
+
+// ============ TEST ENGINE ============
+function startTest() {
+  if (DB.questions.length === 0) {
+    alert('Belum ada soal yang tersedia. Hubungi administrator.');
+    doLogout();
+    return;
+  }
+  
+  document.getElementById('userTest').classList.remove('hidden');
+  document.getElementById('testTitle').textContent = DB.settings.title;
+  document.getElementById('testUserName').textContent = `Peserta: ${currentUser.name}`;
+  
+  currentTest = { answers:{}, currentQ:0, startTime:Date.now(), timerInterval:null };
+  updateWatermark();
+  setupAntiScreenshot();
+  
+  renderQuestion();
+  renderQuestionNav();
+  startTimer();
+}
+
+function startTimer() {
+  const duration = DB.settings.duration * 60;
+  const timerEl = document.getElementById('testTimer');
+  
+  currentTest.timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - currentTest.startTime) / 1000);
+    const remaining = duration - elapsed;
+    
+    if (remaining <= 0) {
+      clearInterval(currentTest.timerInterval);
+      alert('Waktu habis! Jawaban akan dikumpulkan otomatis.');
+      submitTest(true);
+      return;
+    }
+    
+    const min = Math.floor(remaining / 60);
+    const sec = remaining % 60;
+    timerEl.textContent = `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    
+    if (remaining < 60) timerEl.style.background = 'linear-gradient(135deg,#ef4444,#dc2626)';
+  }, 1000);
+}
+
+function renderQuestion() {
+  const q = DB.questions[currentTest.currentQ];
+  const container = document.getElementById('questionContainer');
+  const types = { mc:'Pilihan Ganda', mc_complex:'Pilihan Ganda Kompleks', tf:'Benar/Salah' };
+  
+  let html = `<div class="question-card">
+    <span class="question-number">Soal ${currentTest.currentQ+1} dari ${DB.questions.length} • ${types[q.type]}</span>
+    <div class="question-text">${q.text.replace(/\n/g,'<br>')}</div>`;
+  
+  if (q.image) html += `<img src="${q.image}" class="question-image">`;
+  
+  if (q.type === 'mc') {
+    const selected = currentTest.answers[q.id];
+    q.options.forEach((opt,i) => {
+      const letter = String.fromCharCode(65+i);
+      html += `<div class="answer-option ${selected===i?'selected':''}" onclick="selectMcAnswer(${q.id},${i})">
+        <input type="radio" ${selected===i?'checked':''}>
+        <label>${letter}. ${opt.text}</label>
+        ${opt.image?`<img src="${opt.image}">`:''}
+      </div>`;
+    });
+  } else if (q.type === 'mc_complex') {
+    const selected = currentTest.answers[q.id] || [];
+    html += `<p style="color:#64748b; font-size:13px; margin-bottom:10px;">💡 Pilih semua jawaban yang benar (bisa lebih dari satu)</p>`;
+    q.options.forEach((opt,i) => {
+      const letter = String.fromCharCode(65+i);
+      html += `<div class="answer-option ${selected.includes(i)?'selected':''}" onclick="toggleMcComplexAnswer(${q.id},${i})">
+        <input type="checkbox" ${selected.includes(i)?'checked':''}>
+        <label>${letter}. ${opt.text}</label>
+        ${opt.image?`<img src="${opt.image}">`:''}
+      </div>`;
+    });
+  } else if (q.type === 'tf') {
+    const selected = currentTest.answers[q.id] || [];
+    q.statements.forEach((s,i) => {
+      const ans = selected[i];
+      html += `<div class="tf-statement">
+        <p><strong>Pernyataan ${i+1}:</strong> ${s.text}</p>
+        <div class="tf-buttons">
+          <button type="button" class="tf-btn true-btn ${ans===true?'selected':''}" onclick="selectTfAnswer(${q.id},${i},true)">✓ Benar</button>
+          <button type="button" class="tf-btn false-btn ${ans===false?'selected':''}" onclick="selectTfAnswer(${q.id},${i},false)">✗ Salah</button>
+        </div>
+      </div>`;
+    });
+  }
+  
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function selectMcAnswer(qid, idx) {
+  currentTest.answers[qid] = idx;
+  renderQuestion();
+  renderQuestionNav();
+}
+
+function toggleMcComplexAnswer(qid, idx) {
+  if (!currentTest.answers[qid]) currentTest.answers[qid] = [];
+  const arr = currentTest.answers[qid];
+  const pos = arr.indexOf(idx);
+  if (pos >= 0) arr.splice(pos,1);
+  else arr.push(idx);
+  renderQuestion();
+  renderQuestionNav();
+}
+
+function selectTfAnswer(qid, idx, val) {
+  if (!currentTest.answers[qid]) currentTest.answers[qid] = [];
+  currentTest.answers[qid][idx] = val;
+  renderQuestion();
+  renderQuestionNav();
+}
+
+function renderQuestionNav() {
+  const nav = document.getElementById('questionNav');
+  nav.innerHTML = DB.questions.map((q,i) => {
+    const answered = currentTest.answers[q.id] !== undefined && currentTest.answers[q.id] !== null;
+    const isArr = Array.isArray(currentTest.answers[q.id]);
+    const isAnswered = isArr ? currentTest.answers[q.id].some(x => x !== undefined && x !== null) : answered;
+    return `<button class="q-nav-btn ${isAnswered?'answered':''} ${i===currentTest.currentQ?'current':''}" onclick="goToQuestion(${i})">${i+1}</button>`;
+  }).join('');
+}
+
+function goToQuestion(i) {
+  currentTest.currentQ = i;
+  renderQuestion();
+  renderQuestionNav();
+  window.scrollTo(0,0);
+}
+
+function nextQuestion() {
+  if (currentTest.currentQ < DB.questions.length - 1) {
+    currentTest.currentQ++;
+    renderQuestion();
+    renderQuestionNav();
+    window.scrollTo(0,0);
+  }
+}
+
+function prevQuestion() {
+  if (currentTest.currentQ > 0) {
+    currentTest.currentQ--;
+    renderQuestion();
+    renderQuestionNav();
+    window.scrollTo(0,0);
+  }
+}
+
+async function submitTest(auto=false) {
+  const answered = Object.keys(currentTest.answers).length;
+  if (!auto && answered < DB.questions.length) {
+    if (!confirm(`Anda baru menjawab ${answered} dari ${DB.questions.length} soal. Yakin ingin mengumpulkan?`)) return;
+  } else if (!auto) {
+    if (!confirm('Yakin ingin mengumpulkan jawaban?')) return;
+  }
+  
+  clearInterval(currentTest.timerInterval);
+  
+  // Calculate score
+  let totalPoints = 0, earnedPoints = 0, correct = 0;
+  const details = [];
+  
+  DB.questions.forEach(q => {
+    totalPoints += q.points;
+    const userAns = currentTest.answers[q.id];
+    let isCorrect = false;
+    let correctAnswer = null;
+    
+    if (q.type === 'mc') {
+      correctAnswer = q.correctAnswer;
+      isCorrect = userAns === q.correctAnswer;
+    } else if (q.type === 'mc_complex') {
+      correctAnswer = q.correctAnswers;
+      if (Array.isArray(userAns) && Array.isArray(q.correctAnswers)) {
+        const s1 = [...userAns].sort().join(',');
+        const s2 = [...q.correctAnswers].sort().join(',');
+        isCorrect = s1 === s2;
+      }
+    } else if (q.type === 'tf') {
+      correctAnswer = q.statements.map(s => s.answer);
+      if (Array.isArray(userAns)) {
+        isCorrect = q.statements.every((s,i) => userAns[i] === s.answer);
+      }
+    }
+    
+    if (isCorrect) { earnedPoints += q.points; correct++; }
+    details.push({ questionId:q.id, answer:userAns, correctAnswer, correct:isCorrect });
+  });
+  
+  const score = totalPoints > 0 ? (earnedPoints / totalPoints) * 100 : 0;
+  
+  const result = {
+    id: Date.now(),
+    adminId: currentAdminId,
+    userId: currentUser.id,
+    startTime: currentTest.startTime,
+    endTime: Date.now(),
+    total: DB.questions.length,
+    correct,
+    score,
+    details
+  };
+  
+  DB.results.push(result);
+  try {
+    await dbFirestore.collection('results').doc(String(result.id)).set(result);
+  } catch (err) {
+    console.error(err);
+    alert('⚠️ Hasil ujian gagal tersimpan ke server (masalah koneksi). Jangan tutup halaman ini — hubungi admin dan tunjukkan skor Anda di layar berikutnya.');
+  }
+  
+  // Show result to user
+  showUserResult(result);
+}
+
+function showUserResult(result) {
+  document.getElementById('userTest').classList.add('hidden');
+  document.getElementById('userResult').classList.remove('hidden');
+  document.getElementById('userScore').textContent = result.score.toFixed(1);
+  
+  let grade = '';
+  if (result.score >= 90) grade = '🏆 Luar Biasa!';
+  else if (result.score >= 80) grade = '🌟 Sangat Baik';
+  else if (result.score >= 70) grade = '👍 Baik';
+  else if (result.score >= 60) grade = '📚 Cukup';
+  else grade = '💪 Perlu Belajar Lagi';
+  
+  document.getElementById('userGrade').textContent = grade;
+  document.getElementById('userResultDetails').textContent = `Anda menjawab benar ${result.correct} dari ${result.total} soal`;
+  
+  let detailHtml = '<h3 style="margin-bottom:15px;">📋 Review Jawaban:</h3>';
+  result.details.forEach((d,i) => {
+    const q = DB.questions.find(x => x.id === d.questionId);
+    if (!q) return;
+    detailHtml += `<div class="result-item ${d.correct?'correct':'wrong'}" style="text-align:left;">
+      <strong>Soal ${i+1}:</strong> ${q.text}<br>
+      <small>Jawaban Anda: ${formatAnswer(d.answer, q)}</small><br>
+      <small style="color:#10b981;">Kunci: ${formatAnswer(d.correctAnswer, q)}</small><br>
+      <small>${d.correct?'✅ Benar':'❌ Salah'}</small>
+    </div>`;
+  });
+  document.getElementById('userResultDetail').innerHTML = detailHtml;
+  
+  updateWatermark();
+}
+
+// ============ INIT ============
+async function initApp() {
+  const ok = await loadDB();
+  document.getElementById('loginLoading').classList.add('hidden');
+  if (ok) {
+    document.getElementById('loginFormArea').classList.remove('hidden');
+  } else {
+    showAlert('loginAlert', '⚠️ Gagal terhubung ke database. Periksa firebaseConfig dan koneksi internet, lalu muat ulang halaman.', 'danger');
+  }
+  setupAntiScreenshot();
+
+  // Enter key on login
+  document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+}
+initApp();
+</script>
+</body>
+</html>
